@@ -50,7 +50,27 @@ jobs:
           VARIANT="${{ github.event_name == 'workflow_dispatch' && inputs.variant || 'debug' }}"
           CAPITAL="$(printf '%s' "$VARIANT" | sed 's/^./\U&/')"
           echo "构建任务：assemble$CAPITAL"
-          ./gradlew "assemble$CAPITAL" --no-daemon --stacktrace --warning-mode=none
+          set +e
+          ./gradlew "assemble$CAPITAL" --no-daemon --stacktrace --warning-mode=none 2>&1 | tee /tmp/build.log
+          RC=${PIPESTATUS[0]}
+          set -e
+          if [ "$RC" -ne 0 ]; then
+            echo "::error::Gradle 退出码 $RC"
+            # 把关键报错逐行转成 annotation，便于远程定位
+            grep -nE "FAILURE:|What went wrong|> Task .* FAILED|^e: |error: |Caused by:|Could not (resolve|find|download)|Unresolved reference|No version of NDK|CMake|ninja" /tmp/build.log \
+              | head -40 | sed 's/^\([0-9]*\):/L\1| /' | cut -c1-280 | sed 's/%/%25/g' \
+              | while IFS= read -r line; do echo "::error::$line"; done
+            cp /tmp/build.log build-failure.log || true
+          fi
+          exit $RC
+
+      - name: 失败时上传日志
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build-failure.log
+          if-no-files-found: ignore
 
       - name: 收集产物
         run: |

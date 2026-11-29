@@ -15,13 +15,23 @@ GGNext 是一款面向 Android 平台的开源内存分析与调试工具，基�
 
 ## 构建环境
 
-需要安装 JDK 17、Android SDK 与 Android NDK，在项目根目录执行：
+需要 JDK 17、Android SDK 与 Android NDK（C++20 原生引擎由 CMake 构建，产出
+4 个 ABI 的 `libgg.so`）。在项目根目录执行：
 
 ```bash
 ./gradlew assembleDebug
 ```
 
-构建产物默认输出至 `app/build/outputs/apk/debug/app-debug.apk`。
+产物默认输出至 `app/build/outputs/apk/debug/app-debug.apk`。
+
+- **包名**：基包名 `com.littlecodesauce.ggnext`；`debug` 变体带
+  `applicationIdSuffix = ".debug"`，故调试包实际为
+  `com.littlecodesauce.ggnext.debug`，可与正式包并存安装。
+- **版本**：`versionCode` / `versionName` 唯一来源是
+  `app/build.gradle.kts` 的 `defaultConfig`（AGP 8 写法，
+  `AndroidManifest.xml` 中不得出现 `package` 属性，否则构建失败）。
+- **CI**：本仓库配有 `.github/workflows/android-build.yml`，push 自动构建，
+  也可手动触发并选择 `debug` / `release` 变体。
 
 ## 鸣谢与参考来源
 

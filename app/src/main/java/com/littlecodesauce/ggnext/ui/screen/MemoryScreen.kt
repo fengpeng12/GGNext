@@ -378,7 +378,7 @@ private fun MemoryRow(
                     Text("'$asciiVal'", style = monoStyle(11.5f.toInt(), Rose.Yellow, weight = FontWeight.Medium))
                 }
                 if (javaVal.isNotEmpty()) {
-                    Text(""$javaVal"", style = monoStyle(11.5f.toInt(), Rose.Yellow, weight = FontWeight.Medium))
+                    Text("\"$javaVal\"", style = monoStyle(11.5f.toInt(), Rose.Yellow, weight = FontWeight.Medium))
                 }
             }
             if (resolvedAsm.isNotEmpty()) {

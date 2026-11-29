@@ -57,7 +57,7 @@ jobs:
           if [ "$RC" -ne 0 ]; then
             echo "::error::Gradle 退出码 $RC"
             # 把关键报错逐行转成 annotation，便于远程定位
-            grep -nE "FAILURE:|What went wrong|> Task .* FAILED|^e: |error: |Caused by:|Could not (resolve|find|download)|Unresolved reference|No version of NDK|CMake|ninja" /tmp/build.log \
+            grep -nE "^e: |^w: .*Unresolved|FAILURE:|What went wrong|> Task .* FAILED|Caused by:|Could not (resolve|find|download)|Unresolved reference|No version of NDK" /tmp/build.log \
               | head -40 | sed 's/^\([0-9]*\):/L\1| /' | cut -c1-280 | sed 's/%/%25/g' \
               | while IFS= read -r line; do echo "::error::$line"; done
             cp /tmp/build.log build-failure.log || true

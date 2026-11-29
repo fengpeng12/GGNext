@@ -849,7 +849,8 @@ fun ContextSheet(ui: Ui) {
             val dPtr = item.value and 0xFFFFFFFFL
             val dPtrHex = Formatter.hex(dPtr, 4)
             val qPtrRaw by produceState<Long>(initialValue = item.value, key1 = item.address) {
-                value = Session.readQwordAt(item.address)
+                // 外层已有 val value（值列表文本），必须显式限定到 ProducerScope
+                this.value = Session.readQwordAt(item.address)
             }
             val qPtrClean = qPtrRaw and 0x00FFFFFFFFFFFFFFL
             val qPtrHex = java.lang.Long.toUnsignedString(qPtrClean, 16).uppercase()
